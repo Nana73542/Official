@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Innovatech Solutions — Official</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<!-- External stylesheet -->
+<link rel="stylesheet" href="styles/styles.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header" role="banner">
+    <div class="brand" aria-label="Company">
+      <img src="logo.svg" alt="Company Logo" class="logo" />
+      <div class="company-name">Innovatech Solutions</div>
+    </div>
+
+    <div class="controls">
+      <button id="hamburger" class="hamburger" aria-label="Open menu" title="Open menu">
+        <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- STATS with animated count-up (data-target) -->
+  <div class="stats-row" role="region" aria-label="Company stats">
+    <div class="stat" title="Years in tech" data-target="12">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0+</div>
+      <div class="label">Years</div>
+    </div>
+
+    <div class="stat" title="Systems deployed" data-target="50">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0+</div>
+      <div class="label">Systems Deployed</div>
+    </div>
+
+    <div class="stat" title="Client rating" data-target="48">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0★</div>
+      <div class="label">Avg Rating (x10)</div>
+      <!-- note: rating stored as 4.8 -> data-target 48 (we divide by 10 in JS) -->
+    </div>
+
+    <div class="stat" title="Clients" data-target="200">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0+</div>
+      <div class="label">Clients</div>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+  <!-- Side panel -->
+  <aside id="sidePanel" class="side-panel hidden" role="dialog" aria-label="Side Menu">
+    <div class="panel-top">
+      <h3>Quick Menu</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="orderThreadBtn" class="btn-small" title="Open Order Thread">Order Thread</button>
+        <button id="panelClose" class="panel-close" aria-label="Close menu">&times;</button>
+      </div>
+    </div>
+
+    <div class="panel-block">
+      <h4>About the CEO — Emmanuel Awusi</h4>
+      <p class="muted">Emmanuel Awusi is a technology leader with 12+ years building web platforms, SMS/email integrations,
+      and educational websites. He focuses on pragmatic, maintainable solutions and mentors junior developers.</p>
+      <ul class="bullets">
+        <li>Founder & Lead Developer — ANSTECH projects</li>
+        <li>Specializes in Firebase, SMS auth, and responsive UI</li>
+        <li>Mentor & speaker — frontend engineering</li>
+      </ul>
+    </div>
+
+    <div class="panel-block">
+      <h4>About This Platform</h4>
+      <p class="muted">This platform demonstrates enterprise-grade UI, animations, and modular sections that are easy to update and brand.</p>
+      <ul class="bullets"><li>Fast & accessible</li><li>Pluggable sections</li><li>Email & SMS support</li></ul>
+      <div class="panel-links"><a href="#about">About</a><a href="#projects">Projects</a></div>
+    </div>
+
+    <div class="panel-block">
+      <h4>Email Services</h4>
+      <p class="muted">Transactional & campaign email support — templates, DKIM/SPF, analytics.</p>
+      <ul class="bullets"><li>SendGrid, SES, SMTP</li><li>Template management</li><li>Deliverability</li></ul>
+    </div>
+
+    <div class="panel-block">
+      <h4>Premium Offerings</h4>
+      <p class="muted">Premium support, dedicated engineers, SLAs, and custom dashboards for enterprise clients.</p>
+      <ul class="bullets"><li>Priority support</li><li>Dedicated engineering hours</li><li>Custom integrations</li></ul>
+    </div>
+
+    <div class="panel-block">
+      <h4>Contact</h4>
+      <p class="muted">Email: emmanuel@innovatech.com<br/>Phone: +233 20 000 0000</p>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="openWhatsAppSidebar" class="btn-small">WhatsApp</button>
+        <button id="openOrderBtn" class="btn-small">Open Order</button>
+      </div>
+      <div style="margin-top:12px" class="small muted">Socials:</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <a class="panel-links" href="https://facebook.com" target="_blank" rel="noreferrer noopener" style="display:inline-block;padding:6px 10px;border-radius:8px">Facebook</a>
+        <a class="panel-links" href="https://linkedin.com" target="_blank" rel="noreferrer noopener" style="display:inline-block;padding:6px 10px;border-radius:8px">LinkedIn</a>
+      </div>
+    </div>
+
+    <div style="padding:12px;color:var(--muted);font-size:0.92rem">Tip: replace the placeholder images in <code>profiles/</code> and the WhatsApp number in the script.</div>
+  </aside>
+
+  <!-- Floating WhatsApp button + popup -->
+  <div class="whatsapp-float" aria-hidden="false">
+    <div id="waPopup" class="wa-popup" role="dialog" aria-hidden="true">
+      <div><strong>Chat with us on WhatsApp</strong><div class="small muted">Ask about services or place an order.</div></div>
+      <div class="wa-actions">
+        <button id="waCancel" class="btn-small">Cancel</button>
+        <button id="waStart" class="btn-primary">Start Chat</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">Number placeholder: +233000000000 (edit below)</div>
+    </div>
+
+    <button id="whatsappBtn" class="whatsapp-btn" aria-label="WhatsApp">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.7 2.3A11.9 11.9 0 0012 0C5.373 0 .06 5.313.06 11.94c0 2.103.549 4.164 1.59 5.98L0 24l6.274-1.635a11.907 11.907 0 005.726 1.48C18.627 23.845 24 18.53 24 11.94a11.8 11.8 0 00-3.48-8.46z" fill="#fff" opacity=".06"/><path d="M17.472 14.382c-.297-.149-1.759-.867-2.03-.967-.27-.099-.467-.149-.664.149-.198.297-.763.967-.936 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.885-.788-1.48-1.761-1.653-2.058-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.173.198-.297.297-.495.099-.198 0-.372-.05-.521-.05-.149-.664-1.6-.91-2.19-.24-.574-.484-.497-.664-.506l-.567-.01c-.198 0-.52.074-.793.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.196 5.076 4.482 0 0 .389.156.7.156.31 0 1.02-.124 1.463-.561.44-.438.689-.989.772-1.186.083-.198.083-.372.058-.52-.025-.149-.297-.223-.594-.372z" fill="#fff"/></svg>
+    </button>
+  </div>
+
+  <!-- Order Thread modal -->
+  <div id="orderModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="orderBackdrop"></div>
+    <div class="modal-content" role="dialog" aria-label="Order Thread">
+      <button class="close-x" id="closeOrder">&times;</button>
+      <h3>Order Thread — Create / View Orders</h3>
+      <p class="small muted">Use this form to create a quick order request (placeholder — integrate backend later).</p>
+
+      <form id="orderForm">
+        <input type="text" name="name" placeholder="Your name" required />
+        <input type="email" name="email" placeholder="Your email" required />
+        <select name="service">
+          <option value="">Select service</option>
+          <option>Website Development</option>
+          <option>SMS/WhatsApp Integration</option>
+          <option>Email Services</option>
+          <option>Premium Support</option>
+        </select>
+        <textarea name="details" rows="4" placeholder="Order details / message"></textarea>
+        <div class="actions">
+          <button type="button" class="btn-small" id="orderCancel">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app">
+    <div class="container">
+      <main id="main" class="main">
+
+        <!-- Dashboard -->
+        <section class="section" id="dashboard">
+          <h2 class="section-title">Platform Overview</h2>
+          <p class="small muted">Welcome to Innovatech — digital transformation powered by AI, cloud and human-centered design.</p>
+        </section>
+
+        <!-- About -->
+        <section class="section" id="about">
+          <h2 class="section-title">About Us</h2>
+          <p class="small muted">Founded in 2020, Innovatech empowers businesses through AI, cloud infrastructure, and UX-driven products.</p>
+        </section>
+
+        <!-- Services -->
+        <section class="section" id="services">
+          <h2 class="section-title">Core Services</h2>
+          <div class="card-grid">
+            <div class="card"><h3>AI & Machine Learning</h3><p class="small muted">Forecasting, automation, models.</p></div>
+            <div class="card"><h3>Cloud Architecture</h3><p class="small muted">Resilient, secure cloud systems.</p></div>
+            <div class="card"><h3>Product Design</h3><p class="small muted">UX & UI for web & mobile.</p></div>
+          </div>
+        </section>
+
+        <!-- Projects -->
+        <section class="section" id="projects">
+          <h2 class="section-title">Projects</h2>
+          <div class="card-grid">
+            <div class="card"><h3>Predictive Demand Engine</h3><p class="small muted">Reduced supply-chain waste by 27%.</p></div>
+            <div class="card"><h3>Cloud Migration</h3><p class="small muted">45% cloud cost reduction.</p></div>
+            <div class="card"><h3>Design System</h3><p class="small muted">Reusable components & faster delivery.</p></div>
+          </div>
+        </section>
+
+        <!-- Team -->
+        <section class="section" id="team">
+          <h2 class="section-title">Leadership</h2>
+          <div class="card-grid">
+            <div class="card">
+              <h3>Emmanuel Awusi</h3>
+              <p class="small muted">Founder & Lead Developer</p>
+              <p class="muted">Full-stack dev focused on web, SMS/email integrations, responsive UI and mentoring junior devs.</p>
+            </div>
+            <div class="card">
+              <h3>Jamie Ruiz</h3>
+              <p class="small muted">CTO</p>
+              <p class="muted">Platform reliability and infrastructure lead.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="section" id="testimonials">
+          <h2 class="section-title">Testimonials</h2>
+          <div class="testimonials" id="testimonialsWrap">
+            <div class="carousel-wrap">
+              <div class="slides" id="slides">
+                <!-- slide 1 -->
+                <div class="slide active">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <!-- Replace with: profiles/profile1.jpg -->
+                      <div class="avatar"><img src="Bro.jpg" alt="Profile 1" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%232564eb%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>KM</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Kate Mason</div><div class="role muted">Head of Ops, RetailCo</div><div class="message muted">"Innovatech transformed our forecasting pipeline — automation saved time and reduced costs."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 2 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                        <div class="avatar"><img src="Akua.jpg" alt="Professional headshot in bright lighting with sunny background, expressing warmth and confidence" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%2345b3a9%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>AR</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Alan Rivera</div><div class="role muted">CTO, FinSolve</div><div class="message muted">"Resilient cloud architecture delivered on time."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 3 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div class="avatar"><img src="marks.jpg" alt="Profile 3" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%23c75be9%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>LS</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Lina Santos</div><div class="role muted">Product Lead, HealthCo</div><div class="message muted">"Practical, fast, and pragmatic — great prototype."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 4 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div class="avatar"><img src="Snapchat-592981909.jpg" alt="Profile 4" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%23f59e0b%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>MB</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Michael Brown</div><div class="role muted">CEO, SupplyX</div><div class="message muted">"Improved inventory turns and reduced working capital."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 5 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div class="avatar"><img src="zuk.jpeg" alt="Profile 5" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%232bbf7d%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>SR</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Sofia Reyes</div><div class="role muted">Head of Product, EduSoft</div><div class="message muted">"Well-structured team and speedy delivery."</div></div>
+                  </div>
+                </div>
+
+              </div> <!-- .slides -->
+            </div> <!-- .carousel-wrap -->
+
+            <div class="carousel-controls" id="dots"></div>
+            <button class="arrow left" id="prev" aria-label="Previous" title="Previous">&#10094;</button>
+            <button class="arrow right" id="next" aria-label="Next" title="Next">&#10095;</button>
+          </div>
+        </section>
+
+        <!-- Clients -->
+        <section class="section" id="clients">
+          <h2 class="section-title">Trusted By</h2>
+          <p class="small muted">Global 2000 companies, startups, and public sector innovators rely on our platform.</p>
+        </section>
+
+        <!-- Contact -->
+        <section class="section" id="contact">
+          <h2 class="section-title">Get in Touch</h2>
+          <p class="small muted">Email: emmanuel@innovatech.com | HQ: Accra, Ghana</p>
+        </section>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+          <div class="connect" aria-label="Connect with us">
+            <a class="social" href="https://www.facebook.com/share/1LskNRXd7b/" target="_blank" rel="noopener noreferrer"><img class="icon" src="Facebook_Logo_2023.png" alt="Facebook" /><span>Facebook</span></a>
+            <a class="social" href="https://www.instagram.com/mathemathics_and_science_tutor?igsh=MWhrbzV3MGdleGd0MQ==" target="_blank" rel="noopener noreferrer"><img class="icon" src="Instagram_logo_2022.svg.webp" alt="Instagram" /><span>Instagram</span></a>
+            <a class="social" href="https://www.tiktok.com/@almighty_awusi?_r=1&_t=ZM-9119warnJtb" target="_blank" rel="noopener noreferrer"><img class="icon" src="tiktok-logo.png" alt="Tiktok" /><span>Tiktok</span></a>
+            <a class="social" href="https://youtube.com/@nanaawusi_tv?si=Ky3aDDX49MD-IFQA" target="_blank" rel="noopener noreferrer"><img class="icon" src="Youtube.webp" alt="Youtube" /><span>Youtube</span></a>
+          </div>
+
+          <div class="footer-note small muted">Replace social URLs and avatar images with your real assets (folder: <code>profiles/</code>).</div>
+          <div class="small muted">&copy; 2025 Innovatech Solutions. All rights reserved.</div>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+<script>
+/* ---------------- Sidebar open/close ---------------- */
+const hamburger = document.getElementById('hamburger');
+const sidePanel = document.getElementById('sidePanel');
+const panelClose = document.getElementById('panelClose');
+const overlay = document.getElementById('overlay');
+const main = document.getElementById('main');
+
+function openPanel(){
+  sidePanel.classList.remove('hidden');
+  sidePanel.classList.add('open');
+  overlay.classList.add('visible');
+  hamburger.classList.add('open');
+  main.classList.add('frozen');
+  document.body.style.overflow = 'hidden';
+}
+function closePanel(){
+  sidePanel.classList.remove('open');
+  sidePanel.classList.add('hidden');
+  overlay.classList.remove('visible');
+  hamburger.classList.remove('open');
+  main.classList.remove('frozen');
+  document.body.style.overflow = '';
+}
+hamburger.addEventListener('click', (e) => { e.stopPropagation(); if(sidePanel.classList.contains('open')) closePanel(); else openPanel(); });
+panelClose.addEventListener('click', closePanel);
+overlay.addEventListener('click', () => { closePanel(); closeOrderModal(); waPopupClose(); });
+
+/* ---------- Section reveal (intersection observer) ---------- */
+const sections = document.querySelectorAll('section.section');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // if it contains stats, trigger counter
+      const statEls = entry.target.querySelectorAll('.stat');
+      if(statEls.length) statEls.forEach(startCounter);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+sections.forEach(s => io.observe(s));
+
+/* ---------- Counter animation for stats ---------- */
+const statElsAll = document.querySelectorAll('.stat[data-target]');
+function startCounter(statEl){
+  if(statEl.dataset.started) return;
+  statEl.dataset.started = 'true';
+  const target = Number(statEl.getAttribute('data-target')) || 0;
+  const numEl = statEl.querySelector('.num');
+  // if this is rating (we stored 48 => 4.8), handle specially if label mentions x10
+  const isRating = statEl.querySelector('.label') && statEl.querySelector('.label').textContent.toLowerCase().includes('x10');
+  const duration = 900; // ms
+  const frameRate = 24;
+  const totalFrames = Math.round(duration / (1000 / frameRate));
+  let frame = 0;
+  const from = 0;
+  const to = target;
+  const step = () => {
+    frame++;
+    const progress = frame / totalFrames;
+    const eased = 1 - Math.pow(1 - progress, 3); // easeOut
+    const current = Math.floor(from + (to - from) * eased);
+    if(isRating){
+      // display with one decimal: target 48 -> 4.8
+      numEl.textContent = (current / 10).toFixed(1) + '★';
+    } else {
+      numEl.textContent = current + (statEl.querySelector('.label').textContent.toLowerCase().includes('clients') ? '+' : statEl.querySelector('.label').textContent.toLowerCase().includes('years') ? '+' : (statEl.querySelector('.label').textContent.toLowerCase().includes('rating') ? '★' : '+'));
+    }
+    if(frame < totalFrames){
+      requestAnimationFrame(step);
+    } else {
+      // final set (ensure correct)
+      if(isRating) numEl.textContent = (target / 10).toFixed(1) + '★';
+      else numEl.textContent = target + (statEl.querySelector('.label').textContent.toLowerCase().includes('clients') ? '+' : statEl.querySelector('.label').textContent.toLowerCase().includes('years') ? '+' : statEl.querySelector('.label').textContent.toLowerCase().includes('rating') ? '★' : '+');
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+/* also start counters on initial viewport if visible */
+statElsAll.forEach(el => {
+  if(el.getBoundingClientRect().top < window.innerHeight) startCounter(el);
+});
+
+/* ---------- Testimonials carousel (autoplay + manual + touch) ---------- */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const dotsContainer = document.getElementById('dots');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+let current = 0;
+let autoplayInterval = null;
+const delay = 4500;
+
+// create dots
+slides.forEach((s,i) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  if(i===0) dot.classList.add('active');
+  dot.dataset.index = i;
+  dot.addEventListener('click', () => goTo(i));
+  dotsContainer.appendChild(dot);
+});
+
+function setActive(index){
+  slides.forEach((s,i) => s.classList.toggle('active', i===index));
+  Array.from(dotsContainer.children).forEach(d => d.classList.toggle('active', Number(d.dataset.index) === index));
+}
+function goTo(index){
+  if(index < 0) index = slides.length - 1;
+  if(index >= slides.length) index = 0;
+  current = index;
+  setActive(current);
+  resetAutoplay();
+}
+function prev(){ goTo(current - 1); } function next(){ goTo(current + 1); }
+if(prevBtn) prevBtn.addEventListener('click', prev);
+if(nextBtn) nextBtn.addEventListener('click', next);
+function startAutoplay(){ autoplayInterval = setInterval(()=> next(), delay); }
+function resetAutoplay(){ if(autoplayInterval) clearInterval(autoplayInterval); startAutoplay(); }
+startAutoplay();
+
+// touch swipe for slides
+let startX = 0, moveX = 0, isDown = false;
+const slidesWrap = document.getElementById('slides');
+slidesWrap.addEventListener('touchstart', (e) => { isDown = true; startX = e.touches[0].clientX; if(autoplayInterval) clearInterval(autoplayInterval); });
+slidesWrap.addEventListener('touchmove', (e) => { if(!isDown) return; moveX = e.touches[0].clientX - startX; });
+slidesWrap.addEventListener('touchend', () => { isDown = false; if(moveX > 50) prev(); else if(moveX < -50) next(); moveX = 0; resetAutoplay(); });
+
+window.addEventListener('load', () => setActive(0));
+
+/* ---------- WhatsApp popup behavior ---------- */
+const whatsappBtn = document.getElementById('whatsappBtn');
+const waPopup = document.getElementById('waPopup');
+const waCancel = document.getElementById('waCancel');
+const waStart = document.getElementById('waStart');
+const openWhatsAppSidebar = document.getElementById('openWhatsApp') || document.getElementById('openWhatsAppSidebar');
+
+const WA_NUMBER = '+233000000000'; // <-- replace with your number (include country code)
+
+function waPopupToggle(){
+  const visible = waPopup.classList.toggle('visible');
+  waPopup.setAttribute('aria-hidden', visible ? 'false' : 'true');
+}
+function waPopupClose(){
+  waPopup.classList.remove('visible');
+  waPopup.setAttribute('aria-hidden','true');
+}
+whatsappBtn.addEventListener('click', (e) => { e.stopPropagation(); waPopupToggle(); });
+waCancel.addEventListener('click', () => waPopupClose());
+if(openWhatsAppSidebar) openWhatsAppSidebar.addEventListener('click', () => { waPopup.classList.add('visible'); waPopup.setAttribute('aria-hidden','false'); });
+
+waStart.addEventListener('click', () => {
+  // open wa.me link (strip + and non-digits)
+  const url = 'https://wa.me/' + WA_NUMBER.replace(/\D/g,'');
+  window.open(url, '_blank', 'noopener');
+});
+
+/* close WA popup on outside click */
+document.addEventListener('click', (e) => {
+  if(!waPopup.contains(e.target) && !whatsappBtn.contains(e.target)) waPopupClose();
+});
+
+/* ---------- Order Thread modal behavior ---------- */
+const orderBtn = document.getElementById('orderThreadBtn') || document.getElementById('orderThread');
+const orderModal = document.getElementById('orderModal');
+const orderBackdrop = document.getElementById('orderBackdrop');
+const closeOrder = document.getElementById('closeOrder');
+const orderCancel = document.getElementById('orderCancel');
+const orderForm = document.getElementById('orderForm');
+const openOrderBtn = document.getElementById('openOrderBtn') || document.getElementById('openOrder');
+
+function openOrderModal(){
+  orderModal.classList.add('visible');
+  orderModal.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+  overlay.classList.add('visible');
+}
+function closeOrderModal(){
+  orderModal.classList.remove('visible');
+  orderModal.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+  overlay.classList.remove('visible');
+}
+if(orderBtn) orderBtn.addEventListener('click', openOrderModal);
+if(openOrderBtn) openOrderBtn.addEventListener('click', openOrderModal);
+orderBackdrop.addEventListener('click', closeOrderModal);
+if(closeOrder) closeOrder.addEventListener('click', closeOrderModal);
+if(orderCancel) orderCancel.addEventListener('click', closeOrderModal);
+
+if(orderForm){
+  orderForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    // placeholder — replace with real submission (fetch/post)
+    alert('Order submitted (placeholder). Replace with backend integration.');
+    orderForm.reset();
+    closeOrderModal();
+  });
+}
+
+/* ---------- Accessibility: Escape closes modals/panel ---------- */
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){
+    if(orderModal.classList.contains('visible')) closeOrderModal();
+    else if(sidePanel.classList.contains('open')) closePanel();
+    else if(waPopup.classList.contains('visible')) waPopupClose();
+  }
+});
+
+/* ---------- Resize handling: ensure panel hidden on small screens ---------- */
+window.addEventListener('resize', () => {
+  if(window.innerWidth > 900){
+    sidePanel.classList.remove('hidden');
+    sidePanel.classList.remove('open');
+    overlay.classList.remove('visible');
+    main.classList.remove('frozen');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+  } else {
+    sidePanel.classList.add('hidden');
+  }
+});
+if(window.innerWidth <= 900) sidePanel.classList.add('hidden');
+
+  <script src="scripts/main.js"></script>
+</body>
+</html>

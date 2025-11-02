@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nanaawusiitech Official Website</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{
+    --bg:#071025;
+    --panel-bg:#0b1220;
+    --card:#0f172a;
+    --muted:#94a3b8;
+    --text:#eef2ff;
+    --accent:#2563eb;
+    --accent-2:#7c3aed;
+    --glow: rgba(37,99,235,0.18);
+    --glass: rgba(255,255,255,0.02);
+    --overlay: rgba(3,6,23,0.72);
+    --modal-overlay: rgba(2,6,23,0.85);
+    --radius:12px;
+    --shadow: 0 18px 40px rgba(2,6,23,0.6);
+    --ease: cubic-bezier(.16,.84,.44,1);
+    --maxw:1200px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial;background:
+    linear-gradient(180deg,var(--bg) 0%, #0f172a 100%);color:var(--text);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+
+  /* ---------- Header (logo + company name) ---------- */
+  header.site-header{
+    position:sticky; top:0; z-index:1400;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 20px; gap:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-bottom:1px solid rgba(255,255,255,0.03);
+    backdrop-filter: blur(6px);
+  }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand img.logo { height:44px; width:auto; border-radius:8px; background:var(--glass); padding:6px; }
+  .brand .company-name { font-weight:900; font-size:1.05rem; letter-spacing:-0.3px; }
+
+  .controls { display:flex; align-items:center; gap:12px; }
+
+  /* ---------- Hamburger ---------- */
+  .hamburger { width:46px;height:46px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(255,255,255,0.014), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03); cursor:pointer; transition: transform 220ms var(--ease), box-shadow 220ms}
+  .hamburger .bars{display:inline-block;width:22px;height:16px;position:relative}
+  .hamburger .bars span{position:absolute;left:0;right:0;height:2px;background:var(--text);border-radius:2px;transition:transform 260ms var(--ease),opacity 200ms}
+  .hamburger .bars span:nth-child(1){top:0}
+  .hamburger .bars span:nth-child(2){top:7px}
+  .hamburger .bars span:nth-child(3){bottom:0}
+  .hamburger.open .bars span:nth-child(1){transform: translateY(7px) rotate(45deg)}
+  .hamburger.open .bars span:nth-child(2){opacity:0;transform:translateX(-8px)}
+  .hamburger.open .bars span:nth-child(3){transform: translateY(-7px) rotate(-45deg)}
+
+  /* ---------- Stats row (counters) ---------- */
+  .stats-row { max-width:var(--maxw); margin:16px auto; display:flex; gap:18px; align-items:center; justify-content:center; padding:0 20px; flex-wrap:wrap; }
+  .stat {
+    position:relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+    padding:16px 20px; border-radius:12px; min-width:120px; text-align:center;
+    border:1px solid rgba(255,255,255,0.03);
+    transition: transform 240ms var(--ease), box-shadow 240ms var(--ease);
+    overflow:visible;
+  }
+  .stat:hover { transform:translateY(-10px) scale(1.06); box-shadow: 0 36px 80px rgba(37,99,235,0.12); }
+  .stat::after {
+    content:''; position:absolute; left:-30%; top:0; width:160%; height:100%;
+    background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    transform:translateX(-110%) rotate(6deg); pointer-events:none; opacity:0; transition:transform 600ms var(--ease),opacity 200ms;
+  }
+  .stat:hover::after { transform:translateX(110%) rotate(6deg); opacity:0.12; } /* shine sweep */
+
+  .stat .num { font-size:2.1rem; font-weight:900; color:var(--accent); letter-spacing: -0.5px; transition: text-shadow 220ms; }
+  .stat:hover .num { text-shadow: 0 6px 28px rgba(37,99,235,0.25); }
+
+  .stat .label { font-size:0.95rem; color:var(--muted); margin-top:6px; }
+
+  /* small float glow ring for sparkle */
+  .stat .glow {
+    position:absolute; right:-6px; top:-6px; width:14px; height:14px; border-radius:999px;
+    background: radial-gradient(circle at 30% 30%, rgba(37,99,235,0.95), rgba(37,99,235,0.38) 30%, transparent 60%);
+    filter: blur(4px);
+    transform:scale(.8); opacity:0.85;
+  }
+
+  /* ---------- Layout & main ---------- */
+  .app{display:flex; justify-content:center; padding:12px 0 90px}
+  .container{width:100%; max-width:var(--maxw); padding:0 20px}
+  main.main{ transition:filter 260ms var(--ease), pointer-events 200ms linear }
+  main.main.frozen{ filter: blur(4px) saturate(.9); pointer-events:none; user-select:none; touch-action:none }
+
+  /* ---------- Sidebar (right, scrollable) ---------- */
+  aside.side-panel{
+    position:fixed; top:0; right:-60%; height:100vh; width:40%; max-width:520px; min-width:300px;
+    background: linear-gradient(180deg,var(--panel-bg) 0%, #0f172a 100%); color:var(--text);
+    box-shadow:-10px 12px 60px rgba(0,0,0,0.7); padding:22px; z-index:1500;
+    transition: right 420ms var(--ease), transform 420ms var(--ease), opacity 320ms var(--ease);
+    border-left:1px solid rgba(255,255,255,0.03); display:flex; flex-direction:column; gap:14px; overflow-y:auto; transform-origin:right center;
+  }
+  aside.side-panel.hidden{ right:-60%; opacity:0; transform:translateX(8px) scale(.98); pointer-events:none }
+  aside.side-panel.open{ right:0; opacity:1; transform:translateX(0) scale(1); pointer-events:auto }
+
+  .panel-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; padding-top:8px; background: linear-gradient(180deg, rgba(11,18,32,0.85), rgba(11,18,32,0.6)); z-index:10 }
+  .panel-block{ background: rgba(255,255,255,0.02); padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.03); transition: transform 220ms var(--ease), box-shadow 220ms }
+  .panel-block:hover{ transform:translateY(-6px); box-shadow: 0 26px 60px rgba(0,0,0,0.6) }
+
+  .panel-links{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px }
+  .panel-links a{ padding:8px 10px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.03); text-align:center; font-weight:800; color:var(--text); transition: background 200ms }
+  .panel-links a:hover{ background: linear-gradient(90deg, rgba(37,99,235,0.06), rgba(124,58,237,0.03)); }
+
+  /* ---------- Overlay modal/backdrop ---------- */
+  .overlay{ position:fixed; inset:0; background:var(--overlay); opacity:0; visibility:hidden; transition:opacity 260ms var(--ease), visibility 0s linear 260ms; z-index:1450; backdrop-filter: blur(2px) }
+  .overlay.visible{ opacity:1; visibility:visible }
+
+  /* ---------- Sections & cards ---------- */
+  section.section{ margin-bottom:56px; opacity:0; transform:translateY(18px); transition:opacity 480ms var(--ease), transform 480ms var(--ease) }
+  section.section.visible{ opacity:1; transform:none }
+  h2.section-title{ font-size:1.9rem; margin-bottom:12px; display:inline-block; position:relative }
+  h2.section-title::after{ content:''; position:absolute; left:0; bottom:-8px; width:64px; height:4px; background:var(--accent); border-radius:4px; transform-origin:left; transform:scaleX(0); transition:transform 420ms var(--ease) }
+  section.section.visible h2.section-title::after{ transform:scaleX(1) }
+
+  .card-grid{ display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin-top:12px }
+  .card{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); box-shadow:var(--shadow); transition: transform 260ms var(--ease), box-shadow 260ms var(--ease) }
+  .card:hover{ transform: translateY(-10px) scale(1.03); box-shadow: 0 36px 80px rgba(0,0,0,0.7) }
+
+  /* ---------- Enhanced Testimonials (5 slides) ---------- */
+.testimonials {
+  position: relative;
+  margin-top: 32px;
+  padding: 20px 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.carousel-wrap {
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;
+  padding: 20px;
+}
+
+.slides {
+  position: relative;
+  height: 100%;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.96) translateY(12px);
+  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.slide.active {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  z-index: 2;
+}
+
+.testimonial-card {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px) saturate(150%);
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+  transform: perspective(800px) rotateX(0deg);
+  transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
+}
+
+.testimonial-card:hover {
+  transform: perspective(800px) rotateX(3deg) translateY(-8px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+
+.avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.1);
+  box-shadow: 0 0 12px rgba(255,255,255,0.05);
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: floatAvatar 4s ease-in-out infinite alternate;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+@keyframes floatAvatar {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+.testimonial-body {
+  flex: 1;
+  min-width: 240px;
+}
+
+.testimonial-body .name {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #fff;
+  margin-bottom: 4px;
+  letter-spacing: 0.4px;
+}
+
+.testimonial-body .role {
+  color: var(--accent);
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+}
+
+.testimonial-body .message {
+  color: var(--muted);
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+/* Dots */
+.carousel-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  box-shadow: 0 0 6px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: all 220ms var(--ease);
+}
+
+.dot:hover {
+  transform: scale(1.2);
+  background: var(--accent);
+}
+
+.dot.active {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: scale(1.25);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* Arrows */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: all 250ms var(--ease);
+}
+
+.arrow:hover {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: translateY(-50%) scale(1.1);
+}
+
+.arrow.left { left: 12px; }
+.arrow.right { right: 12px; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .testimonial-card {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
+  .avatar {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+ /* ---------- Modern Floating WhatsApp Button + Glass Popup ---------- */
+.whatsapp-float {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1600;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.whatsapp-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.whatsapp-btn:hover {
+  transform: translateY(-6px) scale(1.05);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* Popup */
+.wa-popup {
+  position: fixed;
+  right: 18px;
+  bottom: 86px;
+  z-index: 1650;
+  min-width: 260px;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 14px;
+  color: var(--text);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  animation: fadeInUp 0.25s ease forwards;
+}
+
+.wa-popup.visible {
+  display: flex;
+}
+
+.wa-popup .wa-text {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.wa-popup .wa-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-small,
+.btn-primary {
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-small {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--text);
+}
+
+.btn-small:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #25D366, #128C7E);
+  color: #fff;
+  border: none;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+ /* ---------- Modern Glass Order Modal ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1700;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: modalFadeIn 0.3s ease forwards;
+}
+
+.modal.visible {
+  display: flex;
+}
+
+/* Backdrop */
+.modal .modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeBackdrop 0.3s ease forwards;
+}
+
+/* Content */
+.modal .modal-content {
+  position: relative;
+  z-index: 2;
+  width: min(700px, 92%);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: var(--text);
+  transform: translateY(15px);
+  opacity: 0;
+  animation: slideUp 0.35s ease forwards;
+}
+
+/* Header */
+.modal h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+}
+
+/* Form Styling */
+.modal form {
+  display: grid;
+  gap: 12px;
+}
+
+.modal input,
+.modal textarea,
+.modal select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  font-size: 0.95rem;
+  transition: background 0.2s ease, border 0.2s ease;
+}
+
+.modal input:focus,
+.modal textarea:focus,
+.modal select:focus {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Buttons */
+.modal .actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.btn-cancel,
+.btn-submit {
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.btn-submit {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: #fff;
+  border: none;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 14px var(--accent);
+}
+
+/* Close Button */
+.close-x {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  border-radius: 6px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.close-x:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: rotate(90deg);
+}
+
+/* Animations */
+@keyframes fadeBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+  /* ---------- Footer ---------- */
+  footer.site-footer{ margin-top:36px; padding:28px 18px; border-top:1px solid rgba(255,255,255,0.03); display:flex; flex-direction:column; gap:18px; align-items:center; color:var(--muted) }
+  .connect{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:center }
+  .social{ display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:10px; background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); cursor:pointer; transition: transform 180ms var(--ease) }
+  .social:hover{ transform:translateY(-6px) }
+  .social img.icon{ width:20px; height:20px; display:block; margin-right:8px }
+  .social span{ font-weight:800 }
+
+  /* ---------- Responsive tweaks ---------- */
+  @media (max-width:1100px){ :root{--maxw:980px} }
+  @media (max-width:900px){
+    aside.side-panel{ width:72%; min-width:260px; right:-75% }
+    aside.side-panel.hidden{ right:-75% }
+    .brand .company-name{ display:none }
+    .avatar{ width:84px; height:84px }
+    .wa-popup{ right:12px; bottom:86px; min-width:200px }
+  }
+  @media (max-width:600px){
+    .testimonial-card{ flex-direction:column; align-items:center; text-align:center }
+    .avatar{ width:76px; height:76px }
+    .panel-links{ grid-template-columns:1fr }
+    .stat{ min-width:100px }
+  }
+
+  /* small helpers */
+  .muted{ color:var(--muted) }
+  .small{ font-size:0.92rem; color:var(--muted) }
+  ul.bullets{ margin-top:8px; list-style:none; padding-left:0 }
+  ul.bullets li{ margin:6px 0; color:var(--muted); font-size:0.95rem; position:relative; padding-left:18px }
+  ul.bullets li::before{ content:'•'; position:absolute; left:0; color:var(--accent); top:0 }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header" role="banner">
+    <div class="brand" aria-label="Company">
+      <img src="file_00000000fc3862308ed0eeed25432e4f.png" alt="Company Logo" class="logo" />
+      <div class="company-name"><em><strong>NANAAWUSIITECH SOLUTIONS LIMITED</strong></em></div>
+    </div>
+
+    <div class="controls">
+      <button id="hamburger" class="hamburger" aria-label="Open menu" title="Open menu">
+        <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+ <!-- STATS with animated count-up (data-target) -->
+  <div class="stats-row" role="region" aria-label="Company stats">
+    <div class="stat" title="Years in tech" data-target="12">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0+</div>
+      <div class="label">Years</div>
+    </div>
+
+    <div class="stat" title="Systems deployed" data-target="50">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0+</div>
+      <div class="label">Systems Deployed</div>
+    </div>
+
+    <div class="stat" title="Client rating" data-target="48">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0★</div>
+      <div class="label">Avg Rating (x10)</div>
+      <!-- note: rating stored as 4.8 -> data-target 48 (we divide by 10 in JS) -->
+    </div>
+
+    <div class="stat" title="Clients" data-target="200">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="num" aria-live="polite">0+</div>
+      <div class="label">Clients</div>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+  <!-- Side panel -->
+  <aside id="sidePanel" class="side-panel hidden" role="dialog" aria-label="Side Menu">
+    <div class="panel-top">
+      <h3>Quick Menu</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="orderThreadBtn" class="btn-small" title="Open Order Thread">Order Thread</button>
+        <button id="panelClose" class="panel-close" aria-label="Close menu">&times;</button>
+      </div>
+    </div>
+    <div class="panel-block">
+      <h4>About the CEO — Emmanuel Awusi</h4>
+      <p class="muted">Emmanuel Awusi is a technology leader with 12+ years building web platforms, SMS/email integrations,
+      and educational websites. He focuses on pragmatic, maintainable solutions and mentors junior developers.</p>
+      <ul class="bullets">
+        <li>Founder & Lead Developer — ANSTECH projects</li>
+        <li>Specializes in Firebase, SMS auth, and responsive UI</li>
+        <li>Mentor & speaker — frontend engineering</li>
+      </ul>
+    </div>
+
+    <div class="panel-block">
+      <h4>About This Platform</h4>
+      <p class="muted">This platform demonstrates enterprise-grade UI, animations, and modular sections that are easy to update and brand.</p>
+      <ul class="bullets"><li>Fast & accessible</li><li>Pluggable sections</li><li>Email & SMS support</li></ul>
+      <div class="panel-links"><a href="#about">About</a><a href="#projects">Projects</a></div>
+    </div>
+
+    <div class="panel-block">
+      <h4>Email Services</h4>
+      <p class="muted">Transactional & campaign email support — templates, DKIM/SPF, analytics.</p>
+      <ul class="bullets"><li>SendGrid, SES, SMTP</li><li>Template management</li><li>Deliverability</li></ul>
+    </div>
+
+    <div class="panel-block">
+      <h4>Premium Offerings</h4>
+      <p class="muted">Premium support, dedicated engineers, SLAs, and custom dashboards for enterprise clients.</p>
+      <ul class="bullets"><li>Priority support</li><li>Dedicated engineering hours</li><li>Custom integrations</li></ul>
+    </div>
+
+    <div class="panel-block">
+      <h4>Contact</h4>
+      <p class="muted">Email: emmanuel@innovatech.com<br/>Phone: +233 20 000 0000</p>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="openWhatsAppSidebar" class="btn-small">WhatsApp</button>
+        <button id="openOrderBtn" class="btn-small">Open Order</button>
+      </div>
+      <div style="margin-top:12px" class="small muted">Socials:</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <a class="panel-links" href="https://facebook.com" target="_blank" rel="noreferrer noopener" style="display:inline-block;padding:6px 10px;border-radius:8px">Facebook</a>
+        <a class="panel-links" href="https://linkedin.com" target="_blank" rel="noreferrer noopener" style="display:inline-block;padding:6px 10px;border-radius:8px">LinkedIn</a>
+      </div>
+    </div>
+
+    <div style="padding:12px;color:var(--muted);font-size:0.92rem">Tip: replace the placeholder images in <code>profiles/</code> and the WhatsApp number in the script.</div>
+  </aside>
+
+  <!-- Floating WhatsApp button + popup -->
+  <div class="whatsapp-float" aria-hidden="false">
+    <div id="waPopup" class="wa-popup" role="dialog" aria-hidden="true">
+      <div><strong>Chat with us on WhatsApp</strong><div class="small muted">Ask about services or place an order.</div></div>
+      <div class="wa-actions">
+        <button id="waCancel" class="btn-small">Cancel</button>
+        <button id="waStart" class="btn-primary">Start Chat</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">Number placeholder: +233000000000 (edit below)</div>
+    </div>
+
+    <button id="whatsappBtn" class="whatsapp-btn" aria-label="WhatsApp">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.7 2.3A11.9 11.9 0 0012 0C5.373 0 .06 5.313.06 11.94c0 2.103.549 4.164 1.59 5.98L0 24l6.274-1.635a11.907 11.907 0 005.726 1.48C18.627 23.845 24 18.53 24 11.94a11.8 11.8 0 00-3.48-8.46z" fill="#fff" opacity=".06"/><path d="M17.472 14.382c-.297-.149-1.759-.867-2.03-.967-.27-.099-.467-.149-.664.149-.198.297-.763.967-.936 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.885-.788-1.48-1.761-1.653-2.058-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.173.198-.297.297-.495.099-.198 0-.372-.05-.521-.05-.149-.664-1.6-.91-2.19-.24-.574-.484-.497-.664-.506l-.567-.01c-.198 0-.52.074-.793.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.196 5.076 4.482 0 0 .389.156.7.156.31 0 1.02-.124 1.463-.561.44-.438.689-.989.772-1.186.083-.198.083-.372.058-.52-.025-.149-.297-.223-.594-.372z" fill="#fff"/></svg>
+    </button>
+  </div>
+
+  <!-- Order Thread modal -->
+  <div id="orderModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="orderBackdrop"></div>
+    <div class="modal-content" role="dialog" aria-label="Order Thread">
+      <button class="close-x" id="closeOrder">&times;</button>
+      <h3>Order Thread — Create / View Orders</h3>
+      <p class="small muted">Use this form to create a quick order request (placeholder — integrate backend later).</p>
+
+      <form id="orderForm">
+        <input type="text" name="name" placeholder="Your name" required />
+        <input type="email" name="email" placeholder="Your email" required />
+        <select name="service">
+          <option value="">Select service</option>
+          <option>Website Development</option>
+          <option>SMS/WhatsApp Integration</option>
+          <option>Email Services</option>
+          <option>Premium Support</option>
+        </select>
+        <textarea name="details" rows="4" placeholder="Order details / message"></textarea>
+        <div class="actions">
+          <button type="button" class="btn-small" id="orderCancel">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app">
+    <div class="container">
+      <main id="main" class="main">
+
+       <!-- Dashboard -->
+<section class="section" id="dashboard">
+  <h2 class="section-title">Platform Overview</h2>
+  <p class="small muted fade-in">
+    Welcome to <strong>Nanaawusiitech</strong>. A dynamic hub for digital transformation driven by the fusion of 
+    <strong>artificial intelligence, cloud innovation, and human-centered design</strong>. 
+    We exist to bridge the gap between people and technology, empowering businesses and institutions to 
+    evolve in a world where speed, intelligence, and connectivity define success.  
+    <br><br>
+    At Innovatech, we go beyond providing technology — we deliver transformation. Our expert teams combine 
+    creativity, strategy, and cutting-edge digital tools to develop solutions that think, learn, and adapt. 
+    Whether automating complex workflows, creating data-driven experiences, or enhancing customer engagement 
+    through intelligent systems, we ensure every innovation serves a meaningful human purpose.  
+    <br><br>
+    With a strong focus on scalability and sustainability, we leverage advanced cloud infrastructure to deliver 
+    secure, high-performance environments that evolve with your vision. From ideation to implementation, 
+    every solution reflects our commitment to quality, innovation, and trust.  
+    <br><br>
+    Nanaawusiitech is more than a technology brand — we are your digital evolution partner, helping you 
+    reimagine what’s possible, stay competitive, and lead confidently into the future.
+  </p>
+
+  <div class="overview-content">
+    <div class="fade-up">
+      <h3>Our Vision</h3>
+      <p>
+        Our vision is to create a connected digital world where technology seamlessly integrates into daily life 
+        — making work simpler, communication smarter, and innovation limitless. 
+        We believe in designing intelligent ecosystems that elevate human potential, not replace it.
+      </p>
+    </div>
+
+    <div class="fade-up">
+      <h3>Core Capabilities</h3>
+      <ul>
+        <li><strong>Artificial Intelligence:</strong> Leveraging advanced algorithms and deep learning to deliver smart automation, predictive analytics, and natural human–machine interaction.</li>
+        <li><strong>Cloud Infrastructure:</strong> Building reliable, scalable cloud environments that enable global collaboration and business continuity with unmatched speed and security.</li>
+        <li><strong>UI/UX Design:</strong> Designing intuitive digital experiences that engage users, simplify processes, and reflect the identity of every brand we support.</li>
+        <li><strong>Cybersecurity:</strong> Protecting sensitive data through layered defenses, encryption standards, and active threat monitoring to ensure peace of mind in every interaction.</li>
+        <li><strong>Data Transformation:</strong> Turning complex datasets into actionable insights, enabling smarter decisions and measurable growth outcomes.</li>
+      </ul>
+    </div>
+
+    <div class="fade-up">
+      <h3>Our Approach</h3>
+      <p>
+        At Nanaawusiitech, we take a collaborative and human-centered approach. Every project begins with understanding 
+        our client’s challenges and ends with a digital product that drives measurable results. 
+        Using agile methodologies, continuous innovation, and the power of AI, we create 
+        sustainable solutions that evolve alongside your business environment.
+      </p>
+    </div>
+
+    <div class="fade-up">
+      <h3>Key Benefits</h3>
+      <div class="benefit-grid">
+        <div class="benefit">
+          <strong>🌍 Global Accessibility</strong>
+          <p>Access all your systems, data, and tools from anywhere in the world through our seamless cloud integrations.</p>
+        </div>
+        <div class="benefit">
+          <strong>⚡ High Performance</strong>
+          <p>Experience optimized performance and rapid deployment across devices with stable, scalable technology frameworks.</p>
+        </div>
+        <div class="benefit">
+          <strong>🔒 Security First</strong>
+          <p>Every product is built with privacy, compliance, and advanced cybersecurity at its core.</p>
+        </div>
+        <div class="benefit">
+          <strong>💬 Continuous Support</strong>
+          <p>Enjoy 24/7 expert technical assistance and maintenance to keep your operations running smoothly.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-up">
+      <h3>Future Outlook</h3>
+      <p>
+        As digital landscapes continue to evolve, Nanaawusiitech remains committed to staying at the forefront of innovation.
+        Our roadmap includes expansion into Internet of Things (IoT), advanced AI analytics, blockchain integrations, 
+        and real-time business intelligence dashboards. 
+        <br><br>
+        The future is not just about technology — it’s about transformation, and Innovatech is proud to be your partner 
+        in building a smarter, more connected world.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  #dashboard {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #08162b, #0c2242);
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .overview-content {
+    max-width: 900px;
+    margin: 50px auto 0;
+    text-align: left;
+  }
+
+  .overview-content h3 {
+    color: #00bfff;
+    margin-top: 25px;
+    font-size: 1.4rem;
+  }
+
+  .overview-content p,
+  .overview-content ul {
+    line-height: 1.7;
+    font-size: 1rem;
+    color: #f0f0f0;
+  }
+
+  .overview-content ul {
+    list-style: disc;
+    padding-left: 25px;
+    margin: 10px 0 25px;
+  }
+
+  .benefit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+  }
+
+  .benefit {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .benefit:hover {
+    transform: translateY(-5px);
+    background: rgba(0, 174, 255, 0.15);
+  }
+
+  .benefit strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #00bfff;
+  }
+
+  /* ✨ Scroll Animation Styles */
+  .fade-in,
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.2s ease-out;
+  }
+
+  .fade-in.visible,
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+
+<script>
+  // Intersection Observer for scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.fade-in, .fade-up').forEach(el => observer.observe(el));
+</script>
+
+        <!-- 🌟 About Section -->
+<section class="section" id="about">
+  <h2 class="section-title">About Us</h2>
+  <p class="section-text">
+    Founded in 2020, <strong>Innovatech</strong> empowers businesses through 
+    <span class="highlight">AI innovation</span>, 
+    <span class="highlight">cloud infrastructure</span>, and 
+    <span class="highlight">UX-driven products</span>. 
+    Our mission is to deliver cutting-edge technology solutions that drive efficiency, growth, and transformation for our clients.
+  </p>
+
+  <p class="section-text">
+    We are guided by our <span class="highlight">core values</span>: innovation, integrity, and impact. 
+    Since our inception, we have helped over <span class="highlight">50 companies</span> enhance their operations and reach new heights in the digital era.
+  </p>
+
+  <p class="section-text">
+    At <strong>Innovatech</strong>, we believe technology should be simple, intuitive, and transformative. 
+    Our team of experts is committed to creating solutions that not only solve problems but also inspire growth and creativity.
+  </p>
+</section>
+
+<style>
+  /* Section styling */
+  .section {
+    padding: 80px 20px;
+    text-align: center;
+    background: #071025; /* matches your first section */
+    color: #f1f1f1;
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #00d9ff; /* glowing accent */
+    text-shadow: 0 0 10px #00d9ff80;
+    margin-bottom: 30px;
+  }
+
+  .section-text {
+    max-width: 700px;
+    margin: 20px auto;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #c9d6e3;
+  }
+
+  .highlight {
+    color: #00d9ff;
+    font-weight: 600;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    .section {
+      padding: 60px 15px;
+    }
+
+    .section-title {
+      font-size: 2rem;
+    }
+
+    .section-text {
+      font-size: 1rem;
+    }
+  }
+</style>
+
+       <!-- 🌟 Core Services Section with Icons & Animation -->
+<section class="section" id="services">
+  <h2 class="section-title">Core Services</h2>
+  <div class="card-grid">
+    <div class="card fade-in">
+      <div class="icon">🤖</div>
+      <h3>AI & Machine Learning</h3>
+      <p class="card-text">
+        Forecasting, automation, predictive models, and intelligent solutions tailored to your business. 
+        We leverage data-driven insights to optimize operations, enhance decision-making, and unlock new opportunities.
+      </p>
+    </div>
+    <div class="card fade-in">
+      <div class="icon">☁</div>
+      <h3>Cloud Architecture</h3>
+      <p class="card-text">
+        Designing resilient, scalable, and secure cloud systems to support your enterprise growth. 
+        Our cloud solutions ensure high availability, cost-efficiency, and seamless integration across platforms.
+      </p>
+    </div>
+    <div class="card fade-in">
+      <div class="icon">🎨</div>
+      <h3>Product Design</h3>
+      <p class="card-text">
+        UX & UI design for web and mobile, creating seamless, user-friendly experiences. 
+        We focus on intuitive interfaces, interactive visuals, and design strategies that increase engagement and retention.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Section styling */
+  .section {
+    padding: 80px 20px;
+    text-align: center;
+    background: #071025;
+    color: #f1f1f1;
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #00d9ff;
+    text-shadow: 0 0 10px #00d9ff80;
+    margin-bottom: 40px;
+  }
+
+  /* Card Grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #0a1428;
+    border-radius: 15px;
+    padding: 30px 20px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, opacity 1s ease, transform 1s ease;
+    box-shadow: 0 0 10px #00000050;
+    opacity: 0; /* start hidden for fade-in */
+    transform: translateY(30px); /* start slightly down */
+  }
+
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 0 20px #00d9ff80;
+  }
+
+  .card h3 {
+    font-size: 1.5rem;
+    margin: 15px 0;
+    color: #00d9ff;
+  }
+
+  .card-text {
+    font-size: 1rem;
+    color: #c9d6e3;
+    line-height: 1.6;
+  }
+
+  .icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+  }
+
+  /* Fade-in animation */
+  .fade-in.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .section {
+      padding: 60px 15px;
+    }
+
+    .section-title {
+      font-size: 2rem;
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+    }
+
+    .card-text {
+      font-size: 0.95rem;
+    }
+
+    .icon {
+      font-size: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  // Scroll fade-in animation
+  const fadeElementsTeam = document.querySelectorAll('.fade-in');
+
+  const appearOnScroll = () => {
+    fadeElements.forEach(el => {
+      const elementTop = el.getBoundingClientRect().top;
+      const windowHeight = window.innerHeight;
+      if (elementTop < windowHeight - 50) { // trigger slightly before fully visible
+        el.classList.add('show');
+      }
+    });
+  };
+
+  window.addEventListener('scroll', appearOnScrollTeam);
+  window.addEventListener('load', appearOnScrollTeam);
+</script>
+
+      <!-- Projects -->
+<section class="section" id="projects">
+  <h2 class="section-title">Projects</h2>
+  <div class="card-grid">
+    <div class="card fade-in">
+      <div class="icon">📈</div>
+      <h3>Predictive Demand Engine</h3>
+      <p class="small muted">Reduced supply-chain waste by 27%.</p>
+    </div>
+    <div class="card fade-in">
+      <div class="icon">☁</div>
+      <h3>Cloud Migration</h3>
+      <p class="small muted">45% cloud cost reduction.</p>
+    </div>
+    <div class="card fade-in">
+      <div class="icon">🎨</div>
+      <h3>Design System</h3>
+      <p class="small muted">Reusable components & faster delivery.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding: 80px 20px;
+    text-align: center;
+    background: #071025;
+    color: #f1f1f1;
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #00d9ff;
+    margin-bottom: 40px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #0a1428;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, opacity 1s ease, transform 1s ease;
+    box-shadow: 0 0 10px #00000050;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 0 20px #00d9ff80;
+  }
+
+  .card h3 {
+    font-size: 1.5rem;
+    margin: 15px 0;
+    color: #00d9ff;
+  }
+
+  .card .small.muted {
+    font-size: 0.95rem;
+    color: #c9d6e3;
+  }
+
+  .icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+  }
+
+  .fade-in.show {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  @media (max-width: 600px) {
+    .section {
+      padding: 60px 15px;
+    }
+
+    .section-title {
+      font-size: 2rem;
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+    }
+
+    .icon {
+      font-size: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  const fadeElementsCards = document.querySelectorAll('.fade-in');
+
+  const appearOnScrollCards = () => {
+    fadeElementsCards.forEach((el, i) => {
+      const elementTop = el.getBoundingClientRect().top;
+      const windowHeight = window.innerHeight;
+      if (elementTop < windowHeight - 50) {
+        setTimeout(() => {
+          el.classList.add('show');
+        }, i * 200);
+      }
+    });
+  };
+
+  window.addEventListener('scroll', appearOnScrollCards);
+  window.addEventListener('load', appearOnScrollCards);
+</script>
+        <!-- Founder / Leader -->
+<section class="section" id="team">
+  <h2 class="section-title">Leadership</h2>
+  <div class="card-grid">
+    <div class="card fade-in leader-card">
+      <img src="emmanuel-profile.jpg" alt="Emmanuel Awusi" class="profile-img">
+      <h3>Emmanuel Awusi <span class="badge">⭐ Founder</span></h3>
+      <p class="small muted">Founder & Lead Developer</p>
+      <p class="muted">
+        Full-stack developer focused on web applications, SMS/email integrations, responsive UI, and mentoring junior developers.
+      </p>
+      <ul class="info-list">
+        <li>💻 Full-stack Development (JS, PHP, Node.js, HTML/CSS)</li>
+        <li>🌐 Web & Mobile Applications</li>
+        <li>📱 SMS & Email Integrations</li>
+        <li>⚡ UX/UI Design & Prototyping</li>
+        <li>🎓 Mentoring & Team Leadership</li>
+      </ul>
+      <div class="contact-links">
+        <a href="mailto:emmanuel@example.com">📧 Email</a>
+        <a href="https://linkedin.com/in/emmanuelawusi" target="_blank">🔗 LinkedIn</a>
+        <a href="https://github.com/emmanuelawusi" target="_blank">🐙 GitHub</a>
+      </div>
+    </div>
+
+   <div class="card fade-in">
+      <div class="icon">🧑‍💼</div>
+      <h3>Jamie Ruiz</h3>
+      <p class="small muted">CTO</p>
+      <p class="muted">Platform reliability and infrastructure lead.</p>
+    </div>
+  </div>
+</section>
+<style>
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #0a1428;
+    border-radius: 15px;
+    padding: 25px 20px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, opacity 1s ease, transform 1s ease;
+    box-shadow: 0 0 10px #00000050;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 0 20px #00d9ff80;
+  }
+
+  .leader-card {
+    border: 2px solid #00d9ff;
+    box-shadow: 0 0 25px #00d9ff50;
+  }
+
+  .profile-img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 10px;
+    border: 2px solid #00d9ff;
+  }
+
+  .badge {
+    font-size: 0.8rem;
+    background: #00d9ff30;
+    color: #00d9ff;
+    padding: 2px 6px;
+    border-radius: 8px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  .card h3 {
+    font-size: 1.5rem;
+    margin: 15px 0;
+    color: #00d9ff;
+  }
+
+  .card .small.muted {
+    font-size: 0.95rem;
+    color: #c9d6e3;
+  }
+
+  .card .muted {
+    font-size: 0.9rem;
+    color: #c9d6e3;
+    margin-top: 5px;
+  }
+
+  .info-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 15px 0;
+    text-align: left;
+    color: #c9d6e3;
+    font-size: 0.9rem;
+  }
+
+  .info-list li {
+    margin-bottom: 5px;
+  }
+
+  .contact-links a {
+    display: inline-block;
+    margin: 5px 10px;
+    color: #00d9ff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+
+  .contact-links a:hover {
+    color: #ffffff;
+  }
+
+  .fade-in.show {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  @media (max-width: 600px) {
+    .card h3 {
+      font-size: 1.3rem;
+    }
+    .profile-img {
+      width: 100px;
+      height: 100px;
+    }
+    .info-list {
+      font-size: 0.85rem;
+    }
+    .contact-links a {
+      font-size: 0.85rem;
+    }
+  }
+</style>
+
+<script>
+  const fadeElements = document.querySelectorAll('.fade-in');
+
+  const appearOnScrollTeam = () => {
+    fadeElementsTeam.forEach((el, i) => {
+      const elementTop = el.getBoundingClientRect().top;
+      const windowHeight = window.innerHeight;
+      if (elementTop < windowHeight - 50) {
+        setTimeout(() => {
+          el.classList.add('show');
+        }, i * 200);
+      }
+    });
+  };
+
+  window.addEventListener('scroll', appearOnScroll);
+  window.addEventListener('load', appearOnScroll);
+</script>
+<!-- Ultra-Premium Place Order CTA -->
+<div class="cta-container">
+  <a href="https://nana73542.github.io/Nanaawusiitech-offers/" target="_blank" class="cta-box">
+    <span class="cta-text">Click to Place Order</span>
+    <span class="cta-arrows">➡➡➡</span>
+    <span class="shimmer"></span>
+  </a>
+</div>
+
+<style>
+  .cta-container {
+    text-align: center;
+    margin: 50px 0;
+    perspective: 1000px;
+  }
+
+  .cta-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 22px 40px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(270deg, #ff4d4d, #ff6666, #ff7a7a);
+    background-size: 600% 600%;
+    border-radius: 16px;
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow: 0 0 20px #ff4d4d80, 0 0 50px #ff666680 inset;
+    animation: gradientBG 5s ease infinite, pulseBox 3s infinite alternate, arrowsMove 2s infinite;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .cta-box:hover {
+    transform: scale(1.15) rotateX(2deg) rotateY(2deg);
+    box-shadow: 0 0 40px #ff4d4daa, 0 0 80px #ff6666aa inset;
+  }
+
+  .cta-text {
+    letter-spacing: 1px;
+    z-index: 1;
+  }
+
+  .cta-arrows {
+    font-size: 1.8rem;
+    display: inline-block;
+    animation: blinkArrows 1.5s infinite alternate;
+    z-index: 1;
+  }
+
+  .shimmer {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(120deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.0) 60%);
+    transform: rotate(25deg);
+    animation: shimmerMove 2s linear infinite;
+  }
+
+  /* Gradient background animation */
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Box pulsing/blinking effect */
+  @keyframes pulseBox {
+    0%, 100% { box-shadow: 0 0 20px #ff4d4d80, 0 0 50px #ff666680 inset; opacity: 1; }
+    50% { box-shadow: 0 0 35px #ff6666aa, 0 0 70px #ff7a7a80 inset; opacity: 0.85; }
+  }
+
+  /* Arrow blinking/move */
+  @keyframes blinkArrows {
+    0%, 60%, 100% { transform: translateX(0); opacity: 1; }
+    30%, 90% { transform: translateX(5px); opacity: 0.6; }
+  }
+
+  @keyframes arrowsMove {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+  }
+
+  /* Shimmer overlay animation */
+  @keyframes shimmerMove {
+    0% { transform: translate(-100%, -50%) rotate(25deg); }
+    100% { transform: translate(100%, -50%) rotate(25deg); }
+  }
+
+  @media (max-width: 600px) {
+    .cta-box {
+      padding: 18px 30px;
+      font-size: 1.2rem;
+      gap: 10px;
+    }
+    .cta-arrows {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+
+        <!-- Testimonials -->
+        <section class="section" id="testimonials">
+          <h2 class="section-title">Testimonials</h2>
+          <div class="testimonials" id="testimonialsWrap">
+            <div class="carousel-wrap">
+              <div class="slides" id="slides">
+                <!-- slide 1 -->
+                <div class="slide active">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <!-- Replace with: profiles/profile1.jpg -->
+                      <div class="avatar"><img src="Bro.jpg" alt="Profile 1" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%232564eb%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>KM</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Kate Mason</div><div class="role muted">Head of Ops, RetailCo</div><div class="message muted">"Innovatech transformed our forecasting pipeline — automation saved time and reduced costs."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 2 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div class="avatar"><img src="marks.jpg" alt="Profile 2" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%2345b3a9%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>AR</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Alan Rivera</div><div class="role muted">CTO, FinSolve</div><div class="message muted">"Resilient cloud architecture delivered on time."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 3 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div class="avatar"><img src="Akua.jpg" alt="Profile 3" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%23c75be9%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>LS</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Lina Santos</div><div class="role muted">Product Lead, HealthCo</div><div class="message muted">"Practical, fast, and pragmatic — great prototype."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 4 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div class="avatar"><img src="Snapchat-592981909.jpg" alt="Profile 4" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%23f59e0b%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>MB</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Michael Brown</div><div class="role muted">CEO, SupplyX</div><div class="message muted">"Improved inventory turns and reduced working capital."</div></div>
+                  </div>
+                </div>
+
+                <!-- slide 5 -->
+                <div class="slide">
+                  <div class="testimonial-card">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div class="avatar"><img src="zuk.jpeg" alt="Profile 5" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22><rect rx=%2248%22 width=%2296%22 height=%2296%22 fill=%22%232bbf7d%22/><text x=%2250%25%22 y=%2256%25%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>SR</text></svg>'" /></div>
+                    </div>
+                    <div class="testimonial-body"><div class="name">Sofia Reyes</div><div class="role muted">Head of Product, EduSoft</div><div class="message muted">"Well-structured team and speedy delivery."</div></div>
+                  </div>
+                </div>
+
+              </div> <!-- .slides -->
+            </div> <!-- .carousel-wrap -->
+
+            <div class="carousel-controls" id="dots"></div>
+            <button class="arrow left" id="prev" aria-label="Previous" title="Previous">&#10094;</button>
+            <button class="arrow right" id="next" aria-label="Next" title="Next">&#10095;</button>
+          </div>
+        </section>
+
+        <!-- Clients -->
+        <section class="section" id="clients">
+          <h2 class="section-title">Trusted By</h2>
+          <p class="small muted">Global 2000 companies, startups, and public sector innovators rely on our platform.</p>
+        </section>
+
+        <!-- Contact -->
+        <section class="section" id="contact">
+          <h2 class="section-title">Get in Touch</h2>
+          <p class="small muted">Email: emmanuel@innovatech.com | HQ: Accra, Ghana</p>
+        </section>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+          <div class="connect" aria-label="Connect with us">
+            <a class="social" href="https://www.facebook.com/share/1LskNRXd7b/" target="_blank" rel="noopener noreferrer"><img class="icon" src="Facebook_Logo_2023.png" alt="facebook" /><span>Facebook</span></a>
+            <a class="social" href="https://www.instagram.com/mathemathics_and_science_tutor?igsh=MWhrbzV3MGdleGd0MQ==" target="_blank" rel="noopener noreferrer"><img class="icon" src="Instagram_logo_2022.svg.webp" alt="Instagram" /><span>Instagram</span></a>
+            <a class="social" href="https://www.tiktok.com/@almighty_awusi?_r=1&_t=ZM-9119warnJtb" target="_blank" rel="noopener noreferrer"><img class="icon" src="tiktok-logo.png" alt="Tiktok" /><span>Tiktok</span></a>
+            <a class="social" href="https://youtube.com/@nanaawusi_tv?si=Ky3aDDX49MD-IFQA" target="_blank" rel="noopener noreferrer"><img class="icon" src="Youtube.webp" alt="Youtube" /><span>Youtube</span></a>
+          </div>
+
+          <p>WhatsApp: <a href="https://wa.me/233535899238" target="_blank"> 233535899238</a></p>
+          <div class="small muted">&copy; 2025 Nanaawusiitech Solutions LIMITED. All rights reserved.</div>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+<script>
+/* ---------------- Sidebar open/close ---------------- */
+const hamburger = document.getElementById('hamburger');
+const sidePanel = document.getElementById('sidePanel');
+const panelClose = document.getElementById('panelClose');
+const overlay = document.getElementById('overlay');
+const main = document.getElementById('main');
+
+function openPanel(){
+  sidePanel.classList.remove('hidden');
+  sidePanel.classList.add('open');
+  overlay.classList.add('visible');
+  hamburger.classList.add('open');
+  main.classList.add('frozen');
+  document.body.style.overflow = 'hidden';
+}
+function closePanel(){
+  sidePanel.classList.remove('open');
+  sidePanel.classList.add('hidden');
+  overlay.classList.remove('visible');
+  hamburger.classList.remove('open');
+  main.classList.remove('frozen');
+  document.body.style.overflow = '';
+}
+hamburger.addEventListener('click', (e) => { e.stopPropagation(); if(sidePanel.classList.contains('open')) closePanel(); else openPanel(); });
+panelClose.addEventListener('click', closePanel);
+overlay.addEventListener('click', () => { closePanel(); closeOrderModal(); waPopupClose(); });
+
+/* ---------- Section reveal (intersection observer) ---------- */
+const sections = document.querySelectorAll('section.section');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // if it contains stats, trigger counter
+      const statEls = entry.target.querySelectorAll('.stat');
+      if(statEls.length) statEls.forEach(startCounter);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+sections.forEach(s => io.observe(s));
+
+/* ---------- Counter animation for stats ---------- */
+const statElsAll = document.querySelectorAll('.stat[data-target]');
+function startCounter(statEl){
+  if(statEl.dataset.started) return;
+  statEl.dataset.started = 'true';
+  const target = Number(statEl.getAttribute('data-target')) || 0;
+  const numEl = statEl.querySelector('.num');
+  // if this is rating (we stored 48 => 4.8), handle specially if label mentions x10
+  const isRating = statEl.querySelector('.label') && statEl.querySelector('.label').textContent.toLowerCase().includes('x10');
+  const duration = 900; // ms
+  const frameRate = 24;
+  const totalFrames = Math.round(duration / (1000 / frameRate));
+  let frame = 0;
+  const from = 0;
+  const to = target;
+  const step = () => {
+    frame++;
+    const progress = frame / totalFrames;
+    const eased = 1 - Math.pow(1 - progress, 3); // easeOut
+    const current = Math.floor(from + (to - from) * eased);
+    if(isRating){
+      // display with one decimal: target 48 -> 4.8
+      numEl.textContent = (current / 10).toFixed(1) + '★';
+    } else {
+      numEl.textContent = current + (statEl.querySelector('.label').textContent.toLowerCase().includes('clients') ? '+' : statEl.querySelector('.label').textContent.toLowerCase().includes('years') ? '+' : (statEl.querySelector('.label').textContent.toLowerCase().includes('rating') ? '★' : '+'));
+    }
+    if(frame < totalFrames){
+      requestAnimationFrame(step);
+    } else {
+      // final set (ensure correct)
+      if(isRating) numEl.textContent = (target / 10).toFixed(1) + '★';
+      else numEl.textContent = target + (statEl.querySelector('.label').textContent.toLowerCase().includes('clients') ? '+' : statEl.querySelector('.label').textContent.toLowerCase().includes('years') ? '+' : statEl.querySelector('.label').textContent.toLowerCase().includes('rating') ? '★' : '+');
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+/* also start counters on initial viewport if visible */
+statElsAll.forEach(el => {
+  if(el.getBoundingClientRect().top < window.innerHeight) startCounter(el);
+});
+
+/* ---------- Testimonials carousel (autoplay + manual + touch) ---------- */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const dotsContainer = document.getElementById('dots');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+let current = 0;
+let autoplayInterval = null;
+const delay = 4500;
+
+// create dots
+slides.forEach((s,i) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  if(i===0) dot.classList.add('active');
+  dot.dataset.index = i;
+  dot.addEventListener('click', () => goTo(i));
+  dotsContainer.appendChild(dot);
+});
+
+function setActive(index){
+  slides.forEach((s,i) => s.classList.toggle('active', i===index));
+  Array.from(dotsContainer.children).forEach(d => d.classList.toggle('active', Number(d.dataset.index) === index));
+}
+function goTo(index){
+  if(index < 0) index = slides.length - 1;
+  if(index >= slides.length) index = 0;
+  current = index;
+  setActive(current);
+  resetAutoplay();
+}
+function prev(){ goTo(current - 1); } function next(){ goTo(current + 1); }
+if(prevBtn) prevBtn.addEventListener('click', prev);
+if(nextBtn) nextBtn.addEventListener('click', next);
+function startAutoplay(){ autoplayInterval = setInterval(()=> next(), delay); }
+function resetAutoplay(){ if(autoplayInterval) clearInterval(autoplayInterval); startAutoplay(); }
+startAutoplay();
+
+// touch swipe for slides
+let startX = 0, moveX = 0, isDown = false;
+const slidesWrap = document.getElementById('slides');
+slidesWrap.addEventListener('touchstart', (e) => { isDown = true; startX = e.touches[0].clientX; if(autoplayInterval) clearInterval(autoplayInterval); });
+slidesWrap.addEventListener('touchmove', (e) => { if(!isDown) return; moveX = e.touches[0].clientX - startX; });
+slidesWrap.addEventListener('touchend', () => { isDown = false; if(moveX > 50) prev(); else if(moveX < -50) next(); moveX = 0; resetAutoplay(); });
+
+window.addEventListener('load', () => setActive(0));
+
+/* ---------- WhatsApp popup behavior ---------- */
+const whatsappBtn = document.getElementById('whatsappBtn');
+const waPopup = document.getElementById('waPopup');
+const waCancel = document.getElementById('waCancel');
+const waStart = document.getElementById('waStart');
+const openWhatsAppSidebar = document.getElementById('openWhatsApp') || document.getElementById('openWhatsAppSidebar');
+
+const WA_NUMBER = '+233000000000'; // <-- replace with your number (include country code)
+
+function waPopupToggle(){
+  const visible = waPopup.classList.toggle('visible');
+  waPopup.setAttribute('aria-hidden', visible ? 'false' : 'true');
+}
+function waPopupClose(){
+  waPopup.classList.remove('visible');
+  waPopup.setAttribute('aria-hidden','true');
+}
+whatsappBtn.addEventListener('click', (e) => { e.stopPropagation(); waPopupToggle(); });
+waCancel.addEventListener('click', () => waPopupClose());
+if(openWhatsAppSidebar) openWhatsAppSidebar.addEventListener('click', () => { waPopup.classList.add('visible'); waPopup.setAttribute('aria-hidden','false'); });
+
+waStart.addEventListener('click', () => {
+  // open wa.me link (strip + and non-digits)
+  const url = 'https://wa.me/' + WA_NUMBER.replace(/\D/g,'');
+  window.open(url, '_blank', 'noopener');
+});
+
+/* close WA popup on outside click */
+document.addEventListener('click', (e) => {
+  if(!waPopup.contains(e.target) && !whatsappBtn.contains(e.target)) waPopupClose();
+});
+
+/* ---------- Order Thread modal behavior ---------- */
+const orderBtn = document.getElementById('orderThreadBtn') || document.getElementById('orderThread');
+const orderModal = document.getElementById('orderModal');
+const orderBackdrop = document.getElementById('orderBackdrop');
+const closeOrder = document.getElementById('closeOrder');
+const orderCancel = document.getElementById('orderCancel');
+const orderForm = document.getElementById('orderForm');
+const openOrderBtn = document.getElementById('openOrderBtn') || document.getElementById('openOrder');
+
+function openOrderModal(){
+  orderModal.classList.add('visible');
+  orderModal.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+  overlay.classList.add('visible');
+}
+function closeOrderModal(){
+  orderModal.classList.remove('visible');
+  orderModal.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+  overlay.classList.remove('visible');
+}
+if(orderBtn) orderBtn.addEventListener('click', openOrderModal);
+if(openOrderBtn) openOrderBtn.addEventListener('click', openOrderModal);
+orderBackdrop.addEventListener('click', closeOrderModal);
+if(closeOrder) closeOrder.addEventListener('click', closeOrderModal);
+if(orderCancel) orderCancel.addEventListener('click', closeOrderModal);
+
+if(orderForm){
+  orderForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    // placeholder — replace with real submission (fetch/post)
+    alert('Order submitted (placeholder). Replace with backend integration.');
+    orderForm.reset();
+    closeOrderModal();
+  });
+}
+
+/* ---------- Accessibility: Escape closes modals/panel ---------- */
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){
+    if(orderModal.classList.contains('visible')) closeOrderModal();
+    else if(sidePanel.classList.contains('open')) closePanel();
+    else if(waPopup.classList.contains('visible')) waPopupClose();
+  }
+});
+
+/* ---------- Resize handling: ensure panel hidden on small screens ---------- */
+window.addEventListener('resize', () => {
+  if(window.innerWidth > 900){
+    sidePanel.classList.remove('hidden');
+    sidePanel.classList.remove('open');
+    overlay.classList.remove('visible');
+    main.classList.remove('frozen');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+  } else {
+    sidePanel.classList.add('hidden');
+  }
+});
+if(window.innerWidth <= 900) sidePanel.classList.add('hidden');
+
+</script>
+</body>
+</html>
